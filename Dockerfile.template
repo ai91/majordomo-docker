@@ -1,5 +1,15 @@
 FROM php:${phpTag}
 
+# Debian 11 (bullseye, used by php 7.4.33) is not supported anymore. switch over to archives
+RUN if grep -q '^VERSION_CODENAME=bullseye$' /etc/os-release; then \
+        printf '%s\n' \
+          'deb http://archive.debian.org/debian bullseye main' \
+          'deb http://archive.debian.org/debian bullseye-updates main' \
+          'deb http://archive.debian.org/debian-security bullseye-security main' \
+          > /etc/apt/sources.list && \
+        echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive; \
+    fi
+    
 RUN apt update && \
     apt install -y iputils-ping rsync zlib1g-dev libpng-dev mariadb-client libgd-dev \
         build-essential autoconf libtool pkg-config ffmpeg && \
